@@ -62,6 +62,9 @@
   #brush.go { display:block; animation:scrub .25s linear infinite alternate; }
   @keyframes scrub { from { margin-left:-16px; } to { margin-left:16px; } }
   .stickers { font-size:30px; line-height:1.5; }
+  .grp h3 { font-size:15px; margin:10px 0 2px; color:#8069d9; }
+  .stk { display:inline-block; margin-right:6px; }
+  .stk small { font-size:12px; font-weight:800; }
   details.card summary { font-weight:900; color:#8069d9; cursor:pointer; }
   .line { border-top:1px solid #ece8fb; padding:10px 0; }
   .line p { margin:6px 0; font-size:15px; line-height:1.5; }
@@ -273,19 +276,39 @@
     });
     if (z === 3) { $('boss').style.display = 'block'; $('boss').style.fontSize = (100 - t*4) + 'px'; }
   }
+  const FOODS = ['🍎','🍓','🍌','🍇','🍉','🍑','🍒','🥝','🥕','🌽','🍞','🧀','🍔','🍕','🍟','🌭','🍙','🍜','🍣','🍦','🍩','🍪','🎂','🍰','🍭','🧁','🍿','🥐','🍡','🧋'];
+  const CATS = [['🐾 動物貼紙', PETS], ['🍓 食物貼紙', FOODS]];
   function renderStickers() {
     const list = store.get('korong-stickers', []);
-    $('stickers').textContent = list.length ? list.join(' ') : '打敗蛀牙大王，拿第一張貼紙！';
+    if (!list.length) { $('stickers').textContent = '打敗蛀牙大王，拿第一張貼紙！'; return; }
+    // 貼紙仍以原本的清單儲存，這裡只依表情符號分類顯示（舊紀錄自動歸類）
+    const known = new Set(CATS.flatMap(c => c[1]));
+    const groups = [...CATS, ['✨ 其他貼紙', null]].map(([name, set]) => {
+      const mine = list.filter(s => set ? set.includes(s) : !known.has(s));
+      const kinds = [...new Set(mine)];
+      return mine.length ? `<div class="grp"><h3>${name}（${kinds.length}${set ? '/' + set.length : ''} 種）${set && kinds.length === set.length ? ' ✅ 已全部收集完成' : ''}</h3>${kinds.map(s => {
+        const n = mine.filter(x => x === s).length; return `<span class="stk">${s}${n > 1 ? `<small>×${n}</small>` : ''}</span>`; }).join('')}</div>` : '';
+    });
+    $('stickers').innerHTML = groups.join('');
   }
   function reward() {
     const list = store.get('korong-stickers', []);
-    const fresh = PETS.filter(p => !list.includes(p)), pool = fresh.length ? fresh : PETS;
-    const pet = pool[Math.floor(Math.random()*pool.length)];
-    list.push(pet); store.set('korong-stickers', list); renderStickers();
+    // 只從還沒拿過的貼紙抽，不會重複；已收集完的分類不再抽
+    const open = CATS.map(c => c[1].filter(p => !list.includes(p))).filter(c => c.length);
+    let pet = null, note = '';
+    if (open.length) {
+      const pool = open[Math.floor(Math.random()*open.length)];
+      pet = pool[Math.floor(Math.random()*pool.length)];
+      list.push(pet); store.set('korong-stickers', list);
+      const cat = CATS.find(c => c[1].includes(pet));
+      if (cat[1].every(p => list.includes(p))) note = `🎉 ${cat[0].slice(3)}已全部收集完成！`;
+    } else note = '🎉 所有貼紙已全部收集完成！';
+    renderStickers();
     document.querySelectorAll('.germ').forEach(g => g.classList.add('pop'));
     $('brush').className = ''; $('boss').style.display = 'block';
-    $('boss').style.fontSize = '100px'; $('boss').textContent = pet;
-    $('stage').textContent = `🏆 闖關成功！獲得 ${pet}`;
+    $('boss').style.fontSize = '100px'; $('boss').textContent = pet || '🏆';
+    $('stage').textContent = pet ? `🏆 闖關成功！獲得 ${pet}` : '🏆 闖關成功！';
+    if (note) $('hint').textContent = note;
   }
   function checkIn() {
     const log = store.get('korong-checkin', {}), now = new Date(), k = dayKey(now);
