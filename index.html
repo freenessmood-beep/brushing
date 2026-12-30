@@ -277,7 +277,11 @@
     if (z === 3) { $('boss').style.display = 'block'; $('boss').style.fontSize = (100 - t*4) + 'px'; }
   }
   const FOODS = ['🍎','🍓','🍌','🍇','🍉','🍑','🍒','🥝','🥕','🌽','🍞','🧀','🍔','🍕','🍟','🌭','🍙','🍜','🍣','🍦','🍩','🍪','🎂','🍰','🍭','🧁','🍿','🥐','🍡','🧋'];
-  const CATS = [['🐾 動物貼紙', PETS], ['🍓 食物貼紙', FOODS]];
+  const OBJECTS = ['🎈','🎁','🧸','🎀','🎒','🔑','🎨','📚','🔔','🎺','🎸','🎹','🥁','🔭','🧲','💡','⏰','🎩','👑','🧢','👓','🌂','🛁','🧦','👟','📷','🎧','🪀','🧩','🎠'];
+  const SPORTS = ['⚽','🏀','🏈','⚾','🎾','🏐','🏉','🎱','🏓','🏸','🥊','🏒','🏑','🥍','🏏','⛳','🛹','🛼','🏹','🎳','🥋','🎿','🛷','🥏','🪁','🏊','🚴','🤸','🧗','🏄'];
+  const HEARTS = ['❤️','🧡','💛','💚','💙','💜','🤎','🖤','🤍','💖','💗','💓','💞','💕','💝','💘','💟','💌'];
+  const FLAGS = ['🇹🇼','🇯🇵','🇰🇷','🇺🇸','🇬🇧','🇫🇷','🇩🇪','🇮🇹','🇪🇸','🇨🇦','🇦🇺','🇧🇷','🇹🇭','🇸🇬','🇻🇳','🇵🇭','🇮🇳','🇳🇿','🇨🇭','🇸🇪','🇳🇴','🇲🇽','🇦🇷','🇪🇬','🇿🇦','🇹🇷','🇬🇷','🇳🇱','🇮🇪','🇵🇹'];
+  const CATS = [['🐾 動物貼紙', PETS], ['🍓 食物貼紙', FOODS], ['🧸 物品貼紙', OBJECTS], ['⚽ 運動貼紙', SPORTS], ['💖 愛心貼紙', HEARTS], ['🚩 國旗貼紙', FLAGS]];
   function renderStickers() {
     const list = store.get('korong-stickers', []);
     if (!list.length) { $('stickers').textContent = '打敗蛀牙大王，拿第一張貼紙！'; return; }
@@ -301,7 +305,7 @@
       pet = pool[Math.floor(Math.random()*pool.length)];
       list.push(pet); store.set('korong-stickers', list);
       const cat = CATS.find(c => c[1].includes(pet));
-      if (cat[1].every(p => list.includes(p))) note = `🎉 ${cat[0].slice(3)}已全部收集完成！`;
+      if (cat[1].every(p => list.includes(p))) note = `🎉 ${cat[0].replace(/^\S+\s/, '')}已全部收集完成！`;
     } else note = '🎉 所有貼紙已全部收集完成！';
     renderStickers();
     document.querySelectorAll('.germ').forEach(g => g.classList.add('pop'));
